@@ -1,0 +1,576 @@
+# ==================================================================================================
+#                                  MythicPowers  -  config.yml
+# ==================================================================================================
+#
+#  TWO WAYS TO CHANGE A SETTING
+#    In game:   /power config  (or the gear button in /power). Every setting in this file is there,
+#               with search, undo, a list of everything you changed and a Problems page.
+#    In here:   change it, save the file, then type /power reload. No restart needed.
+#
+#  UNITS (the same everywhere in this file)
+#    damage ............. hearts (a player has 10): exactly what one hit does, nothing on top
+#    cooldowns .......... seconds, counted from the moment an ability is cast
+#    ticks / duration ... 20 ticks = 1 second
+#    radius / range ..... blocks
+#    true / false ....... on / off
+#
+#  MADE A MISTAKE?
+#    A typo, a wrong value or a setting that doesn't exist is listed in the console, after
+#    /power reload and in /power config -> Problems, and the plugin uses the default until it's fixed.
+#    If the file can't be read at all (often a missing space after ':' or a tab instead of spaces),
+#    the plugin keeps its last settings and never writes over your file.
+#    Every setting has its default written next to it, so you can always put it back.
+#
+#  WHAT'S IN THIS FILE
+#     0. plugin ........... turn all of MythicPowers on or off (/power plugin on|off)
+#     1. roll ............. how a player gets their power (the Awakening)
+#     2. rarity-weights ... how likely each rarity is
+#     3. unlock ........... player kills needed to unlock abilities, and choices: picking them (off)
+#     4. damage ........... who abilities hit, armor, the per-cast limit, protection
+#     5. ultimates ........ every ultimate at once
+#     6. effects .......... slow, burn, poison... how long and how strong
+#     7. passives ......... the always-on bonuses
+#     8. controls ......... the keys that cast abilities
+#     9. trust ............ /power trust
+#    10. hud .............. the cooldown bar above the hotbar
+#    11. vfx .............. visual effects and the limits that stop lag
+#    12. reroll-card ...... the Reverse Card
+#    13. disabled-worlds .. worlds where powers are off
+#    14. abilities ........ rules for every ability: a missed shot still uses its cooldown
+#    15. powers ........... every power and every ability (at the bottom, filled in by the plugin)
+
+# --------------------------------------------------------------------------------------------------
+#  0. PLUGIN - turn all of MythicPowers on or off
+# --------------------------------------------------------------------------------------------------
+plugin:
+  # false = MythicPowers is turned off on the whole server, without removing it from the plugins folder:
+  # nobody can roll, cast abilities or get passives, and there is no HUD, orbs or effects (every key does
+  # its normal job). Players keep their power, kills and ability picks, and everything comes back when it
+  # is turned on again. Easiest in game: /power plugin on or /power plugin off (admins), or the switch at
+  # the top of /power config. It stays the way you set it after a restart.
+  # Default: true
+  enabled: true
+
+# --------------------------------------------------------------------------------------------------
+#  1. ROLL - how a player gets their power
+# --------------------------------------------------------------------------------------------------
+roll:
+  # Roll a power for a player who has none yet when they join (like on their first join).
+  # In a world where powers are off, the roll waits until they go to a world where they're on.
+  # Default: true
+  on-first-join: true
+  # How long after joining the roll starts, in ticks (20 = 1 second).
+  # Default: 40
+  delay-ticks: 40
+  # How the roll looks:
+  # reel      = the Reel of Fate: a reel of power cards in their rarity's colours (made with the real
+  #             chances) flies past a golden marker in front of the player, slows down tick by tick and
+  #             stops on their power, often with a rarer one right beside it. The other cards drop away, the
+  #             power is revealed with fireworks, its abilities sink into it and it flies into the player.
+  # awakening = a ritual in front of the player. A ladder of the rarities lights up with their odds and the
+  #             player's soul climbs it: every charge can break through to the next rarity or fizzle, so nobody
+  #             knows when it will stop. Then every power of that rarity circles the soul and they are knocked
+  #             out one by one until theirs is left, its abilities sink into it and it flies into the player.
+  # wheel     = the classic 3D wheel of power icons that spins and lands on the power.
+  # Default: reel
+  style: reel
+  # true = players can sneak to skip to the end of the roll. They still get the same power.
+  # Default: true
+  skippable: true
+  # true = when the roll climbs to Legendary or higher, the player's own sky turns to dusk, then night, then a
+  # storm (only for them, and only until the roll ends).
+  # Default: true
+  dramatic-sky: true
+  # Rolls of these rarities are announced to the whole server (VoidBorn always is).
+  # COMMON, RARE, EPIC, LEGENDARY, MYTHIC, SECRET (SECRET is the VoidBorn rarity)
+  # Default: [LEGENDARY, MYTHIC, SECRET]
+  announce-rarities: [LEGENDARY, MYTHIC, SECRET]
+  # Rolling Starfall has its own ending on the awakening and the wheel: meteors fall on the other powers
+  # (the wheel: two meteors smash the wheel). false = the normal ending.
+  # Default: true
+  starfall-intro: true
+  # Rolling Void has its own ending on the awakening and the wheel: a black hole swallows the other powers
+  # and explodes into VOID. false = the normal ending.
+  # Default: true
+  void-intro: true
+  # Rolling Eclipse has its own ending (awakening only): a black sun rises and the other powers burn away
+  # in its corona. false = the normal ending.
+  # Default: true
+  eclipse-intro: true
+  # Every other power knocks the other powers out of the circle in its own way too (awakening only):
+  # lightning (Odinson, Volt, Tengu, Seraph, Valkyrie), fire (Ember, Ashborn, Drakon, Cerberus), frost
+  # (Glacier, Geode, Aeon, Wendigo), wind (Zephyr, Djinn, Torrent, Crow, Gryphon), withering (Miasma, Reaper,
+  # Nightfall, Wraith, Manticore), dragged into the soul (Graviton, Fenrir, Vampire, Lodestone, Puppeteer,
+  # Siren, Reef, Leviathan), erased (Cipher, Echo, Grimoire, Sandman, Wisp), roots (Bramble, Spore), acid
+  # (Alchemist, Ooze, Hive), a spike of stone (Tremor, Minotaur, Behemoth, Clockwork, Forge), and a different
+  # one every time for Pandora. false = they shatter.
+  # Default: true
+  signature-endings: true
+  # Fireworks of light over the reel and the awakening: when the power is revealed (and on the awakening also
+  # when the rarity is found), more for rarer ones. They are light effects like every other effect, not real
+  # rockets, so they hurt nobody. Left out under a low ceiling. false = no fireworks.
+  # Default: true
+  fireworks: true
+
+# --------------------------------------------------------------------------------------------------
+#  2. RARITY WEIGHTS - how likely each rarity is when a power is rolled
+# --------------------------------------------------------------------------------------------------
+# Higher = more common. The weight is PER POWER: a rarity with more powers comes up more often.
+# One power can have its own weight instead: powers.<name>.roll-weight (at the bottom).
+# VoidBorn (SECRET) is the exception: it is not a weight but a straight chance in percent, decided first.
+# /power config shows every power's exact roll chance.
+rarity-weights:
+  # Ember, Glacier, Tremor, Zephyr, Bramble, Torrent, Spore, Hive, Forge, Reef, Crow. Default: 40
+  COMMON: 40
+  # Wraith, Vampire, Geode, Miasma, Volt, Lodestone, Puppeteer, Sandman, Wisp, Ooze. Default: 28
+  RARE: 28
+  # Seraph, Nightfall, Graviton, Grimoire, Echo, Alchemist, Valkyrie, Siren, Minotaur, Wendigo, Clockwork.
+  # Default: 18
+  EPIC: 18
+  # Cipher, Ashborn, Tengu, Drakon, Reaper, Leviathan, Cerberus, Gryphon, Behemoth, Manticore. Default: 9
+  LEGENDARY: 9
+  # Pandora, Aeon, Odinson, Starfall, Fenrir, Djinn. Default: 4
+  MYTHIC: 4
+  # The VoidBorn rarity: Void and Eclipse. This one is NOT a weight: it is the chance in percent that a roll
+  # lands on VoidBorn, whatever the weights above are (they share the rest), and the two share it (1.0 = each
+  # about 1 roll in 200). 1.0 = 1 roll in 100, 0 = never, 100 = always.
+  # Default: 1.0
+  SECRET: 1.0
+
+# --------------------------------------------------------------------------------------------------
+#  3. UNLOCK - player kills needed to unlock the stronger abilities
+# --------------------------------------------------------------------------------------------------
+# Every player has 3 abilities: ability 1 always works, ability 2 and the ultimate unlock with player kills.
+# These numbers are used by every power whose unlock-kills is "default" (a power can have its own list:
+# powers.<name>.unlock-kills).
+unlock:
+  # Player kills needed for ability 2.
+  # Default: 5
+  ability-2-kills: 5
+  # Player kills needed for the ultimate.
+  # Default: 20
+  ultimate-kills: 20
+  # true = killing mobs counts too. false = only killing players counts.
+  # Default: false
+  count-mob-kills: false
+  # Killing the SAME player again only counts once every this many minutes (stops kill farming).
+  # 0 = every kill counts.
+  # Default: 5
+  same-victim-cooldown-minutes: 5
+  # true = when a player dies, all their kills reset to 0 and their abilities lock again until they get the
+  # kills back. Only deaths in worlds where powers are on count. false = players keep their kills when they die.
+  # Default: false
+  reset-kills-on-death: false
+
+# Choosing abilities (1.29.0, off since 1.34.0). Off: every power has 2 abilities and an ultimate, and
+# nothing is chosen. On: every power has 5 abilities and 3 ultimates to choose from (Void 7 and 3) and
+# every player uses 3 of them: right after their roll they pick ability 1 out of 3 offered, and when a kill
+# unlocks ability 2 or the ultimate they pick that one out of 3 too.
+choices:
+  # false = no choosing: every power has its first two abilities and its first ultimate, and the other
+  # abilities in its list aren't used or shown. true = players choose their abilities like above.
+  # Default: false
+  enabled: false
+  # true = the "Choose an ability" menu opens by itself after a roll, when a kill unlocks an ability and when
+  # a player who still has one to choose joins (in a world where powers are off it waits until they go to
+  # one where they're on). false = they get a chat message with a click instead.
+  # Either way /power choose (or pressing the ability's key) opens it.
+  # Default: true
+  open-automatically: true
+
+# --------------------------------------------------------------------------------------------------
+#  4. DAMAGE - who abilities hit and how armor works
+# --------------------------------------------------------------------------------------------------
+# How hard each ability hits is set per ability at the bottom (powers.<name>.abilities.<slot>.damage),
+# in hearts: exactly what one hit does, to players and mobs, straight through netherite, Protection,
+# potions and beacons. Abilities that end in a big final blast also have finale-damage. The defaults
+# are made for SMP: every power hits hard (one hit: Common 4 hearts ... Void 5, an ultimate 1 more).
+damage:
+  # The most one ability cast can take from one player, in hearts (a player has 10). Every hit of
+  # the cast counts together (pulses, bolts, the final blast...), so no single ability can kill a
+  # player from full health, but two can. Mobs aren't limited. 0 = no limit.
+  # Default: 7.0
+  max-per-cast: 7.0
+  # Extra multiplier only when the target is a player (1.0 = players take exactly the ability's damage).
+  # Default: 1.0
+  player-multiplier: 1.0
+  # How much of the armor / Protection reduction abilities ignore, from 0 to 1.
+  # 1.0 = full damage even through Protection IV netherite. 0.0 = normal vanilla armor reduction.
+  # Default: 1.0
+  armor-bypass: 1.0
+  # false = abilities go through every Resistance too (potions, beacons, golden apples, the Resistance
+  # passives), like through armor. Only a Barrier or Frenzy ability that is up lowers ability damage,
+  # by the Resistance it gives (20% per level, see effects.barrier-resistance-level).
+  # true = every Resistance effect lowers ability damage, 20% per level, like in vanilla.
+  # Default: false
+  resistance-protects: false
+  # true = abilities can hurt players.
+  # Default: true
+  affect-players: true
+  # true = abilities can hurt mobs.
+  # Default: true
+  affect-mobs: true
+  # Don't hurt players in worlds where PvP is turned off.
+  # Default: true
+  respect-world-pvp: true
+  # Floating damage numbers above the enemies you hit.
+  # Default: true
+  damage-numbers: true
+  # Custom death messages, like "Steve was erased by Alex's Spear of Nothing".
+  # Default: true
+  death-messages: true
+
+  # Optional protection against fast kills. It is OFF by default, because it makes some hits smaller
+  # than their damage number. Everything here is in hearts.
+  protection:
+    # false = every hit does exactly its damage.
+    # true  = after burst-cap hearts within burst-window-seconds further hits are reduced, and a
+    #         player above no-one-shot-above-percent health can't die to one hit.
+    # Default: false
+    enabled: false
+    # After taking this many hearts of ability damage within burst-window-seconds, any more ability
+    # damage in that window is reduced by burst-reduction.
+    # Default: 10.0
+    burst-cap: 10.0
+    # How many seconds count as one burst of damage.
+    # Default: 4
+    burst-window-seconds: 4
+    # How much damage over the burst cap is reduced, from 0 to 1 (0.5 = 50% less).
+    # Default: 0.5
+    burst-reduction: 0.5
+    # The burst cap never makes a hit smaller than this many hearts. 0 = off.
+    # Default: 0.5
+    min-per-hit: 0.5
+    # true = a player at or above no-one-shot-above-percent health can't be killed by one hit;
+    # they're left at leave-health instead.
+    # Default: true
+    no-one-shot: true
+    # Default: 50
+    no-one-shot-above-percent: 50
+    # The hearts a player is left with instead of dying to one hit.
+    # Default: 1.0
+    leave-health: 1.0
+    # Dropping to this % health gives a warning, a heartbeat and (with adrenaline) a burst of speed
+    # to escape. This works even while the protection above is off.
+    # Default: 30
+    low-health-percent: 30
+    # true = the burst of speed at low health.
+    # Default: true
+    adrenaline: true
+    # How long the burst of speed lasts, in seconds.
+    # Default: 3
+    adrenaline-seconds: 3
+    # Seconds before a player can get the burst of speed again.
+    # Default: 20
+    adrenaline-cooldown-seconds: 20
+    # true = mobs get this protection too. false = only players.
+    # Default: false
+    protect-mobs: false
+
+# --------------------------------------------------------------------------------------------------
+#  5. ULTIMATES - every power's ultimate at once
+# --------------------------------------------------------------------------------------------------
+# Each ultimate also has its own radius and range at the bottom (every ability marked "Ultimate" there).
+ultimates:
+  # Makes every ultimate bigger or smaller at once (2.0 = double the radius).
+  # Default: 1.0
+  radius-multiplier: 1.0
+  # Changes every ultimate's range at once. For ultimates that happen around you, range is how far
+  # away you can cast them on the spot you look at. For Starfall it is how far its meteors reach.
+  # Default: 1.0
+  range-multiplier: 1.0
+
+# --------------------------------------------------------------------------------------------------
+#  6. EFFECTS - what abilities do to the enemies they hit
+# --------------------------------------------------------------------------------------------------
+# Which effect each ability uses is set per ability at the bottom (powers.<name>.abilities.<slot>.effect).
+# Here is how long each one lasts on whoever it hits (seconds) and how strong it is (1 = level I).
+# Slowness, Root, Blindness, Darkness, Withering, Poison, Weakness, Nausea and Revealed are Minecraft
+# potion effects: they only happen while potion-effects (just below) is true.
+effects:
+  # false = abilities give no Minecraft potion effects at all: not to the players they hit (no Slowness,
+  # Blindness, Withering, Poison...) and not to the caster (no Resistance, Speed, Strength, Invisibility or
+  # Slow Falling). What needs no effect still works: damage, fire, frostbite, knock-ups, pulls, lifesteal and
+  # silence; Levitation lifts them up instead; a Barrier or a Frenzy still takes its share off every hit and a
+  # Frenzy still makes your hits stronger; after rising into the sky for an ultimate you still float down
+  # without fall damage. true = all the potion effects again.
+  # Default: false
+  potion-effects: false
+  # How long a silenced player can't use their powers. Default: 3
+  silence-seconds: 3
+  # Lifesteal heals the caster this % of the damage they deal. Default: 40
+  lifesteal-percent: 40
+  # Slowness. Default: 3 seconds, level 2
+  slow-seconds: 3
+  slow-level: 2
+  # Root: slowed so much they can barely move. Default: 2
+  root-seconds: 2
+  # Blindness. Default: 2.5
+  blind-seconds: 2.5
+  # Darkness. Default: 4
+  darkness-seconds: 4
+  # Withering. Default: 4 seconds, level 2
+  wither-seconds: 4
+  wither-level: 2
+  # Poison. Default: 4 seconds, level 2
+  poison-seconds: 4
+  poison-level: 2
+  # How long enemies keep burning. Default: 4
+  burn-seconds: 4
+  # Frostbite: frozen like in powder snow (with potion-effects: true they are also slowed). Default: 8
+  freeze-seconds: 8
+  # Levitation. Default: 1.25 seconds, level 2. With potion-effects: false they are lifted up into the air
+  # instead (no effect): the level sets how high.
+  levitate-seconds: 1.25
+  levitate-level: 2
+  # Weakness. Default: 4 seconds, level 2
+  weakness-seconds: 4
+  weakness-level: 2
+  # Nausea. Default: 6
+  nausea-seconds: 6
+  # Revealed: enemies glow so everyone can see them through walls. Default: 5
+  glow-seconds: 5
+  # How hard Knock-up launches enemies into the air. Default: 0.85
+  knockup-strength: 0.85
+  # How hard Pull drags enemies toward the caster. Default: 0.9
+  pull-strength: 0.9
+  # Barrier abilities (Firewall, Rock Armor, Crystal Shell...): while the barrier holds, the caster takes
+  # less damage from everything: 1 = 20% less, 2 = 40% less ... 5 = none at all. 0 = no protection.
+  # (With potion-effects: true it is the Resistance effect at this level.)
+  # Default: 2
+  barrier-resistance-level: 2
+  # Frenzy abilities (Storm Avatar, Wildfire, Bloodlust, Broken Chains...): while it lasts, the caster is
+  # faster, hits harder and takes less damage, at these levels (1 = level I, 0 = not that one). With
+  # potion-effects: false there is no Speed, Strength gives their melee hits 1.5 hearts more a level, and
+  # Resistance takes 20% a level off every hit (no effects). With true they are the potion effects.
+  # Default: 3 (Speed III)
+  frenzy-speed-level: 3
+  # Default: 1 (Strength I)
+  frenzy-strength-level: 1
+  # Default: 1 (Resistance I)
+  frenzy-resistance-level: 1
+
+# --------------------------------------------------------------------------------------------------
+#  7. PASSIVES - every power's always-on bonus
+# --------------------------------------------------------------------------------------------------
+# A power's own potion effects are set at the bottom: powers.<name>.passive.effects
+passives:
+  # false = no power has a passive at all.
+  # Default: true
+  enabled: true
+  # false = no passive gives a potion effect (no Speed, Strength, Resistance, Night Vision...): a power
+  # gives its player no Minecraft effects just for having it. Passives that were only potion effects do
+  # nothing then, and the others keep the rest (no fall damage, healing on kills, rebirth...). Bramble's
+  # and Hive's sunlight heals straight away instead of giving Regeneration. true = every passive gives the
+  # potion effects in powers.<name>.passive.effects again.
+  # Default: false
+  potion-effects: false
+  # Ashborn: seconds between rebirths (surviving a killing blow).
+  # Default: 300
+  rebirth-cooldown-seconds: 300
+  # Vampire (Lifedrinker), Reaper (Soul Harvest), Wendigo (Endless Hunger) and Cerberus (Gatekeeper):
+  # hearts healed per kill.
+  # Default: 2
+  heal-on-kill-hearts: 2
+  # Grimoire (Quickcast), Djinn (Wishmaster) and Clockwork (Overclocked): how much shorter all their
+  # cooldowns are, from 0 to 0.9 (0.15 = 15%).
+  # Default: 0.15
+  cooldown-reduction: 0.15
+
+# --------------------------------------------------------------------------------------------------
+#  8. CONTROLS - the keys that cast abilities
+# --------------------------------------------------------------------------------------------------
+controls:
+  # true = keys cast abilities (the layout below, or each player's own keys).
+  # false = no key casts and F always swaps hands; players use /power cast <slot> instead.
+  # Default: true
+  swap-hands: true
+  # How fast double and triple taps must be, in ticks (6 = 0.3 seconds), 2 or more. Used for every key
+  # that is tapped more than once: F, Shift, Jump, Sprint, the movement keys and double clicks.
+  # Default: 6
+  double-tap-ticks: 6
+  # The keys every player starts with. Players can change their own with /power keybinds.
+  # shift: F swaps hands like normal. Hold Shift and tap F once for ability 1, twice for ability 2,
+  #        three times for the ultimate.
+  # classic: F alone casts too and can't swap hands. F = ability 1, Shift+F = ability 2,
+  #        Shift+F F = ultimate.
+  # Default: shift
+  layout: shift
+  # true = every player can pick their own key for each ability with /power keybinds (52 choices):
+  # F taps (1-3), Shift + F taps (1-3), Shift + 1-9, Shift + the mouse wheel up or down, Shift + Q,
+  # Shift + left or right click (once or twice), Shift + Jump, Shift + Sprint, 2 or 3 taps of Shift,
+  # holding Shift for a second, Shift + a double-tap of W, A, S or D, a double-tap of A, S or D (a dash),
+  # a double-tap of Jump or Sprint, Sprint (Ctrl) + F, Q, left or right click, 1-9 or the mouse wheel,
+  # or no key. Any other key (like R) works once they put a Minecraft control on it.
+  # Their keys are saved and stay when they log out.
+  # false = everybody uses the layout above; /power keybinds only shows the keys.
+  # Default: true
+  custom-keybinds: true
+
+# --------------------------------------------------------------------------------------------------
+#  9. TRUST - /power trust <name>
+# --------------------------------------------------------------------------------------------------
+trust:
+  # true = players can trust other players. Their abilities then never hurt the players they trust:
+  # no damage, effects, pulls or knockback, and their pets are safe too. It works one way: the other
+  # player has to trust them back.
+  # false = abilities hurt everyone again (the lists are kept for when you turn it back on).
+  # Default: true
+  enabled: true
+  # The most players one player can trust. 0 = no limit.
+  # Default: 0
+  max-trusted: 0
+
+# --------------------------------------------------------------------------------------------------
+#  10. HUD - the cooldown bar above the hotbar
+# --------------------------------------------------------------------------------------------------
+hud:
+  # Show the bar by default (each player can turn it off with /power hud).
+  # Default: true
+  enabled-by-default: true
+  # compact = for each ability: your key, its icon and a meter. A ready ability's meter glows in
+  #           your power's colours with a light running along it (it flashes white the moment it
+  #           comes back, and a ready ultimate is gold with READY next to it). A recharging one fills
+  #           up with the seconds left, a locked one shows a chain and your kills (3/20).
+  # full    = the same, plus your power's name in its colours and every ability's name
+  # classic = the plain text bar from before 1.38.0:  [orb] ⇧F✔  ⇧F² 4.2s  ⇧F³ ⛓3/20
+  # Default: compact
+  style: compact
+
+# --------------------------------------------------------------------------------------------------
+#  11. VFX - visual effects, and the limits that stop lag
+# --------------------------------------------------------------------------------------------------
+# Lagging in big fights? Lower intensity and the max-... limits, or turn some effects off below.
+vfx:
+  # custom  = every effect is custom light made by the plugin - no Minecraft particles or blocks.
+  # vanilla = rings, spirals and trails use coloured Minecraft dust instead (lighter for slow PCs).
+  # Default: custom
+  style: custom
+  # The most custom light motes made per tick for the whole server.
+  # Default: 40
+  custom-particles-per-tick: 40
+  # Draw every Nth point of rings and spirals (1 = most detail, 3 = lightest).
+  # Default: 3
+  custom-particle-spacing: 3
+  # The most sparks of light made per tick for the whole server (the flying sparks in bursts,
+  # shockwaves and trails). Every spark is a small entity, so extra ones are skipped to stop lag.
+  # 0 = no limit.
+  # Default: 50
+  max-sparks-per-tick: 50
+  # Void has by far the most effects: once max-sparks-per-tick is used up, Void's bursts and
+  # shockwaves may still make this many more per tick. 0 = no extra.
+  # Default: 25
+  void-extra-sparks-per-tick: 25
+  # The most effects on screen at once in the whole server: sparks, motes, glows, beams, pillars,
+  # flashes, floor glows and Void's black holes. Past this, new ones are skipped until some fade
+  # (only how an ability looks changes, never what it does). 0 = no limit.
+  # Default: 800
+  max-live-effects: 800
+  # true = when the server can't keep up, effects are cut down by themselves until it recovers:
+  # from 40 ms per tick every limit above is halved, from 50 ms quartered and the light that floats
+  # around players pauses. Only how things look changes, never what abilities do.
+  # Default: true
+  auto-reduce: true
+  # How much of every visual effect there is: 1.0 = normal, 2.0 = double. Each power multiplies this
+  # by its own vfx-intensity (Eclipse 3.0, Starfall 6.0, Void 10.0). The total is capped at 10
+  # (Void 20), and above 2.0 the effects grow more slowly.
+  # Default: 1.0
+  intensity: 1.0
+  # Small orbiting motes of your power's colour around you.
+  # Default: true
+  ambient-particles: true
+  # Glowing orbs of your power (its custom icon) that circle you all the time. Every power flies
+  # them in its own pattern (Seraph a halo over your head, Zephyr a little tornado, Aeon a figure
+  # eight...; /power info shows yours). Casting flares them out and an ultimate whirls them up.
+  # Default: true
+  aura-shards: true
+  # How many orbs circle each player, from 1 to 12 (Void gets twice as many). With 3, each orb is one
+  # of your abilities (see aura-orb-cooldowns); more orbs repeat them. Every orb is an entity, so
+  # fewer orbs = less lag where many players stand together.
+  # Default: 3
+  aura-orbs: 3
+  # How big those orbs are (0.28 = normal).
+  # Default: 0.28
+  aura-orb-size: 0.28
+  # How far from the player they fly, in blocks (each power's pattern is built around this).
+  # Default: 0.85
+  aura-orb-distance: 0.85
+  # Each orb shows one of your abilities: orb 1 = ability 1, orb 2 = ability 2, orb 3 = the ultimate.
+  # While an ability recharges, its orb is small, dark and low, and it slowly grows and lights up
+  # again; when the ability is ready the orb pops back to full size. A locked ability's orb sleeps
+  # (small and dark) until you unlock it, a ready ultimate's orb is bigger and its glow shimmers,
+  # and while you are silenced every orb sleeps. false = every orb always looks the same.
+  # Default: true
+  aura-orb-cooldowns: true
+  # A soft chime, only you hear it, when one of your abilities is ready again (needs
+  # aura-orb-cooldowns).
+  # Default: true
+  aura-orb-chime: true
+  # Sparks of your power's colour drifting up around you.
+  # Default: true
+  ambient-sparks: true
+  # A ring of light bursting out of every hit and every explosion.
+  # Default: true
+  hit-rings: true
+  # A crown of orbs and a pulse of light above you on every cast.
+  # Default: true
+  cast-crown: true
+  # A sigil under your feet and the ability's name above you whenever you cast.
+  # Default: true
+  cast-effects: true
+  # Ultimates shoot a pillar of light into the sky and tell nearby players what was cast.
+  # Default: true
+  ultimate-announce: true
+  # How close players must be to see that, in blocks.
+  # Default: 45
+  ultimate-announce-radius: 45
+  # A "soul shatter" effect where a player dies to a power.
+  # Default: true
+  kill-effects: true
+  # Coloured glow outlines on the orbs.
+  # Default: true
+  glow-outlines: true
+
+# --------------------------------------------------------------------------------------------------
+#  12. REVERSE CARD - a craftable item that rerolls your power
+# --------------------------------------------------------------------------------------------------
+# Recipe: 8 netherite ingots around 1 nether star. Right-click it to roll a new power.
+# It only works in worlds where powers are on. Admins can hand them out: /power givecard [player] [amount]
+reroll-card:
+  # false = the card can't be used or crafted.
+  # Default: true
+  enabled: true
+  # false = no crafting recipe (only admins can give cards).
+  # Default: true
+  craftable: true
+  # The item the card is made of. Without a resource pack it looks like this item, with a red name
+  # and a glint. Any item name, like PAPER or NAME_TAG.
+  # Default: PAPER
+  material: PAPER
+  # For a resource pack with a real reverse-card texture: the pack's custom model data number. 0 = off.
+  # Default: 0
+  custom-model-data: 0
+
+# --------------------------------------------------------------------------------------------------
+#  13. DISABLED WORLDS - worlds where powers are turned OFF
+# --------------------------------------------------------------------------------------------------
+# Easiest: /power settings or /power config -> Worlds in game. Use the world's folder name; Multiverse
+# worlds work too, like [lobby, minigames_nether]. In these worlds nobody rolls, abilities and
+# passives don't work, and the HUD, orbs and effects don't show. Players keep their power and get it
+# back as soon as they enter a world where powers are on.
+# Default: []
+disabled-worlds: []
+
+# --------------------------------------------------------------------------------------------------
+#  14. ABILITIES - rules for every ability
+# --------------------------------------------------------------------------------------------------
+abilities:
+  # Abilities you aim at someone (the Chain, Prison, Mark, Tether, Hook, Swap and Hex types, ultimates
+  # too): true = when you miss and nobody is where you aimed, the ability still goes on cooldown like
+  # any other cast, so a miss can't just be tried again. It says "Missed" and fizzles in front of you.
+  # false = a miss costs nothing and you can try again right away.
+  # Default: true
+  cooldown-on-miss: true
+
+# Used by the plugin to update older config files. Don't change it.
+config-version: 39

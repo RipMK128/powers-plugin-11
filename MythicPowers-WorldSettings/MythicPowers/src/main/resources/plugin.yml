@@ -1,0 +1,22 @@
+name: MythicPowers
+version: '1.40.0'
+main: com.mythicpowers.MythicPowers
+api-version: '1.21'
+description: Roll one of 50 mythic powers, each with 2 abilities, an ultimate and fully custom visual effects.
+authors: [MythicPowers]
+# Load after Multiverse-Core so its worlds exist when MythicPowers starts (works fine without it too).
+softdepend: [Multiverse-Core]
+
+commands:
+  power:
+    description: Open your power menu and manage powers.
+    usage: /power [help|info|list|cast|choose|keybinds|trust|untrust|trusted|hud|roll|recipe|reroll|set|reset|resetcd|resetpicks|kills|reload|settings|givecard|config|plugin]
+    aliases: [powers, mythic, mp]
+
+permissions:
+  mythicpowers.use:
+    description: Use powers and the power menu.
+    default: true
+  mythicpowers.admin:
+    description: Reroll, set and reset powers, reload config, turn powers on/off per world or for the whole server (/power plugin).
+    default: op
